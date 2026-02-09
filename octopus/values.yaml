@@ -1,0 +1,37 @@
+# Octopus Deploy Helm values for K3s (local-path storage)
+# Notes:
+# - Accept the EULA to allow the chart to start.
+# - Built-in SQL Server enabled with persistence.
+# - If your chart version differs, run `helm show values octopusdeploy/octopusdeploy` to verify keys.
+
+# Storage guidance (single-node K3s):
+# - Keep storageClass as local-path unless you switch to a distributed storage solution.
+# - Sizes below are safe starters for small teams; increase for large projects/artifacts.
+
+# Octopus Server settings
+octopus:
+  acceptEula: true
+  adminUsername: admin
+  # IMPORTANT: Change this before install to avoid deploying a known credential.
+  # Generate with: openssl rand -base64 12
+  adminPassword: ChangeMe123!
+  persistence:
+    enabled: true
+    storageClass: local-path
+    # App data and package cache; increase if you store many packages.
+    size: 20Gi
+
+# Built-in SQL Server (chart subcomponent)
+mssql:
+  enabled: true
+  persistence:
+    enabled: true
+    storageClass: local-path
+    # Database size grows with projects/runs; increase as needed.
+    size: 20Gi
+
+# Server UI service configuration
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30081

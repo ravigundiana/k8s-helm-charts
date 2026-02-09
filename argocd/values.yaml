@@ -1,0 +1,43 @@
+# Argo CD Helm values for K3s (local-path storage)
+# Notes:
+# - App state is stored in the Kubernetes API (etcd). These PVCs persist caches/repo data and Redis state.
+# - If your chart version differs, run `helm show values argo/argo-cd` to verify keys.
+
+# Storage guidance (single-node K3s):
+# - Keep storageClass as local-path unless you switch to a distributed storage solution.
+# - Sizes below are safe starters; increase if you have many apps/repos.
+
+# Create Redis with persistence
+redis:
+  enabled: true
+  persistence:
+    enabled: true
+    storageClass: local-path
+    # Start small; raise if you see eviction or OOM due to cache growth.
+    size: 8Gi
+
+# Persist the repo-server working directory (cached repos, helm charts)
+repoServer:
+  persistence:
+    enabled: true
+    storageClass: local-path
+    # Holds cached repos and helm artifacts; increase for large Git repos.
+    size: 8Gi
+
+# Optional: persist application controller state (mostly caches)
+controller:
+  persistence:
+    enabled: true
+    storageClass: local-path
+    # Mostly cache/state; can be smaller than repo-server in most cases.
+    size: 4Gi
+
+# Server UI configuration
+server:
+  # Expose via NodePort for permanent access on port 30080
+  service:
+    type: NodePort
+    nodePort: 30080
+  
+  ingress:
+    enabled: false

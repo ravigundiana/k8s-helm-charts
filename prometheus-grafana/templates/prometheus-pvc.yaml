@@ -1,0 +1,20 @@
+{{- if .Values.prometheus.storage.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus-data
+  namespace: {{ .Values.namespace | quote }}
+  {{- if .Values.prometheus.storage.keep }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  {{- end }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.prometheus.storage.size }}
+  {{- if .Values.prometheus.storage.storageClassName }}
+  storageClassName: {{ .Values.prometheus.storage.storageClassName | quote }}
+  {{- end }}
+{{- end }}
